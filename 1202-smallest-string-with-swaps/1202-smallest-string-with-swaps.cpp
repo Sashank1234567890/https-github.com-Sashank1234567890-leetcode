@@ -1,49 +1,58 @@
 
 class Solution {
 public:
-    void dfs(int node, vector<vector<int>>& adj, vector<int>& vis, vector<int>& idx) {
-        vis[node] = 1;
-        idx.push_back(node);
+    vector<int> parent, sz;
 
-        for (auto it : adj[node]) {
-            if (!vis[it]) {
-                dfs(it, adj, vis, idx);
-            }
-        }
+    int find(int x) {
+        if (parent[x] == x) return x;
+        return parent[x] = find(parent[x]);
+    }
+
+    void Union(int u, int v) {
+        u = find(u);
+        v = find(v);
+
+        if (u == v) return;
+
+        if (sz[u] < sz[v]) swap(u, v);
+
+        parent[v] = u;
+        sz[u] += sz[v];
     }
 
     string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
         int n = s.size();
 
-        vector<vector<int>> adj(n);
-
-        for (auto &it : pairs) {
-            int u = it[0];
-            int v = it[1];
-
-            adj[u].push_back(v);
-            adj[v].push_back(u);
-        }
-
-        vector<int> vis(n, 0);
+        parent.resize(n);
+        sz.assign(n, 1);
 
         for (int i = 0; i < n; i++) {
-            if (!vis[i]) {
-                vector<int> idx;
-                dfs(i, adj, vis, idx);
+            parent[i] = i;
+        }
 
-                vector<char> ch;
+        for (auto &it : pairs) {
+            Union(it[0], it[1]);
+        }
 
-                for (auto j : idx) {
-                    ch.push_back(s[j]);
-                }
+        unordered_map<int, vector<int>> mp;
 
-                sort(idx.begin(), idx.end());
-                sort(ch.begin(), ch.end());
+        for (int i = 0; i < n; i++) {
+            mp[find(i)].push_back(i);
+        }
 
-                for (int j = 0; j < idx.size(); j++) {
-                    s[idx[j]] = ch[j];
-                }
+        for (auto &it : mp) {
+            vector<int> idx = it.second;
+            vector<char> ch;
+
+            for (auto i : idx) {
+                ch.push_back(s[i]);
+            }
+
+            sort(idx.begin(), idx.end());
+            sort(ch.begin(), ch.end());
+
+            for (int i = 0; i < idx.size(); i++) {
+                s[idx[i]] = ch[i];
             }
         }
 
