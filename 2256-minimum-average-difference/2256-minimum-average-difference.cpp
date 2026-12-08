@@ -3,7 +3,7 @@ public:
     int minimumAverageDifference(vector<int>& nums) {
         int n = nums.size();
         
-        //Total Sum
+    
         long long sum = 0;
         for(int i = 0; i<n; i++) {
             sum += nums[i];
@@ -16,8 +16,8 @@ public:
         int idx    = -1;
         
         for(int i = 0; i<n; i++) {
-            LS += nums[i]; //nikalte chalenge
-            RS  = sum-LS; //LS+RS = sum
+            LS += nums[i]; 
+            RS  = sum-LS; 
             
             int n1 = i+1;
             int n2  = n-n1; 
