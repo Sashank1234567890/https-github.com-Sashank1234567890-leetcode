@@ -1,10 +1,10 @@
 class Solution {
 public:
     bool matchReplacement(string s, string sub, vector<vector<char>>& mappings) {
-        unordered_map<char, unordered_set<char>> mp;
+        bool mp[256][256] = {};
 
         for(auto &it : mappings) {
-            mp[it[0]].insert(it[1]);
+            mp[it[0]][it[1]] = true;
         }
 
         int n = s.size();
@@ -17,7 +17,7 @@ public:
                 if(s[i+j] == sub[j])
                     continue;
 
-                if(mp[sub[j]].find(s[i+j]) == mp[sub[j]].end())
+                if(!mp[sub[j]][s[i+j]])
                     break;
             }
 
