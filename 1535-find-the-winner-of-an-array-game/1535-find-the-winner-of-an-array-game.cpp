@@ -1,48 +1,37 @@
-class Solution {
-public:
-    int getWinner(vector<int>& arr, int k) {
-        int n = arr.size();
-        int mx = 0, maxEle = arr[0];
+class Solution
+{
+    public:
+        int getWinner(vector<int> &arr, int k)
+        {
+            int n = arr.size();
+            int idx = max_element(begin(arr), end(arr)) - begin(arr);
+            int maxEl = arr[idx];
 
-        for(int i = 1; i < n; i++) {
-            if(arr[i] > maxEle) {
-                maxEle = arr[i];
-                mx = i;
-            }
-        }
+            if (k >= idx)
+                return maxEl;
 
-        if(k >= mx) return maxEle;
+            int winner = arr[0];
+            int wins = 0;
 
-        deque<int> dq;
-        for(int i = 0; i < n; i++) {
-            dq.push_back(arr[i]);
-        }
+            for (int i = 1; i < n; i++)
+            {
 
-        unordered_map<int, int> cnt;
+                if (winner > arr[i])
+                {
+                    wins++;
+                }
+                else
+                {
+                    winner = arr[i];
+                    wins = 1;
+                }
 
-        while(true) {
-            int a = dq.front();
-            dq.pop_front();
-
-            int b = dq.front();
-            dq.pop_front();
-
-            if(a > b) {
-                cnt[a]++;
-                dq.push_front(a);
-                dq.push_back(b);
-
-                if(cnt[a] == k) return a;
-            }
-            else {
-                cnt[b]++;
-                dq.push_front(b);
-                dq.push_back(a);
-
-                if(cnt[b] == k) return b;
+                if (wins == k || winner == maxEl)
+                {
+                    return winner;
+                }
             }
 
-            if(a == maxEle || b == maxEle) return maxEle;
+            return winner;
         }
-    }
 };
