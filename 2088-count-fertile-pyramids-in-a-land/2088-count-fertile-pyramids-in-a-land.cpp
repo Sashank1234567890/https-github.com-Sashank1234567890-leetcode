@@ -8,49 +8,54 @@ public:
 
         for(int i = 0; i < m; i++) {
             for(int j = 0; j < n; j++) {
-                if(grid[i][j] == 1) {
-                    left[i][j] = 1;
-                    if(j > 0) left[i][j] += left[i][j - 1];
+                if(grid[i][j]) {
+                    left[i][j] = 1 + (j > 0 ? left[i][j - 1] : 0);
                 }
             }
 
             for(int j = n - 1; j >= 0; j--) {
-                if(grid[i][j] == 1) {
-                    right[i][j] = 1;
-                    if(j < n - 1) right[i][j] += right[i][j + 1];
+                if(grid[i][j]) {
+                    right[i][j] = 1 + (j + 1 < n ? right[i][j + 1] : 0);
                 }
             }
         }
 
+        vector<vector<int>> dp(m, vector<int>(n, 0));
         int ans = 0;
 
         for(int i = 0; i < m; i++) {
             for(int j = 0; j < n; j++) {
                 if(grid[i][j] == 0) continue;
 
-                int cnt = 1;
-
-                for(int k = 1; i + k < m; k++) {
-                    if(left[i + k][j] >= k + 1 &&
-                       right[i + k][j] >= k + 1) {
-                        cnt++;
-                    }
-                    else break;
+                if(i == 0) dp[i][j] = 1;
+                else {
+                    dp[i][j] = min({
+                        left[i][j],
+                        right[i][j],
+                        dp[i - 1][j] + 1
+                    });
                 }
 
-                ans += cnt - 1;
+                ans += dp[i][j] - 1;
+            }
+        }
 
-                cnt = 1;
+        vector<vector<int>> up(m, vector<int>(n, 0));
 
-                for(int k = 1; i - k >= 0; k++) {
-                    if(left[i - k][j] >= k + 1 &&
-                       right[i - k][j] >= k + 1) {
-                        cnt++;
-                    }
-                    else break;
+        for(int i = m - 1; i >= 0; i--) {
+            for(int j = 0; j < n; j++) {
+                if(grid[i][j] == 0) continue;
+
+                if(i == m - 1) up[i][j] = 1;
+                else {
+                    up[i][j] = min({
+                        left[i][j],
+                        right[i][j],
+                        up[i + 1][j] + 1
+                    });
                 }
 
-                ans += cnt - 1;
+                ans += up[i][j] - 1;
             }
         }
 
