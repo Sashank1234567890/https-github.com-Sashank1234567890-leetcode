@@ -1,39 +1,74 @@
+
 class Solution {
 public:
-    int longestArithmetic(vector<int>& nums) {
-        int n = nums.size();
-        int result = 3; 
+    int longestArithmetic(vector<int>& arr) {
+        int n = arr.size();
 
-        int len = 2;
-	
-        for (int i = 2; i < n; i++) {
-            if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2])
-                len++;
-            else
-                len = 2;
-            result = max(result, min(n, len + 1));
+        vector<int> left(n, 1);
+        vector<int> right(n, 1);
+
+        int d = -1e6;
+
+        for(int i = 1; i < n; i++) {
+            if(arr[i] - arr[i-1] == d) {
+                left[i] += left[i-1];
+            } else {
+                left[i] = 2;
+                d = arr[i] - arr[i-1];
+            }
         }
 
-        for (int i = 1; i + 1 < n; i++) {
-            int gap = nums[i + 1] - nums[i - 1];
-            if (gap % 2 != 0) 
-                continue;
+        d = -1e6;
 
-            int d = gap / 2;
-            if (nums[i] - nums[i - 1] == d) 
-                continue;
-
-            int left = 1;
-            for (int j = i - 1; j >= 1 && nums[j] - nums[j - 1] == d; j--)
-                left++;
-
-            int right = 1;
-            for (int j = i + 1; j + 1 < n && nums[j + 1] - nums[j] == d; j++)
-                right++;
-
-            result = max(result, left + 1 + right);
+        for(int i = n-2; i >= 0; i--) {
+            if(arr[i] - arr[i+1] == d) {
+                right[i] += right[i+1];
+            } else {
+                right[i] = 2;
+                d = arr[i] - arr[i+1];
+            }
         }
 
-        return result;
+        int ans = 2;
+
+        for(int i = 0; i < n; i++) {
+            ans = max(ans, left[i]);
+            ans = max(ans, right[i]);
+
+            if(i > 0) {
+                ans = max(ans, left[i-1] + 1);
+            }
+
+            if(i < n-1) {
+                ans = max(ans, right[i+1] + 1);
+            }
+
+            if(i == 0 || i == n-1) {
+                continue;
+            }
+
+            int gap = arr[i+1] - arr[i-1];
+
+            if(gap % 2 != 0) {
+                continue;
+            }
+
+            d = gap / 2;
+
+            int l = left[i-1];
+            int r = right[i+1];
+
+            if(l >= 2 && arr[i-1] - arr[i-2] != d) {
+                l = 1;
+            }
+
+            if(r >= 2 && arr[i+2] - arr[i+1] != d) {
+                r = 1;
+            }
+
+            ans = max(ans, l + 1 + r);
+        }
+
+        return ans;
     }
 };
