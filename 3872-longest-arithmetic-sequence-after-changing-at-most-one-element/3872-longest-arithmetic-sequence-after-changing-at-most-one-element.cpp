@@ -3,7 +3,6 @@ class Solution {
 public:
     int longestArithmetic(vector<int>& arr) {
         int n = arr.size();
-
         vector<int> left(n, 1);
         vector<int> right(n, 1);
 
@@ -29,44 +28,38 @@ public:
             }
         }
 
-        int ans = 2;
+        int ans = 1;
 
         for(int i = 0; i < n; i++) {
-            ans = max(ans, left[i]);
-            ans = max(ans, right[i]);
+            if(i == 0) {
+                ans = max({ans, right[i], right[i+1] + 1});
+            } else if(i == n-1) {
+                ans = max({ans, left[i], left[i-1] + 1});
+            } else {
+                ans = max({ans, left[i], right[i],
+                           left[i-1] + 1, right[i+1] + 1});
 
-            if(i > 0) {
-                ans = max(ans, left[i-1] + 1);
+                int diff = arr[i+1] - arr[i-1];
+
+                if(diff % 2 != 0) {
+                    continue;
+                }
+
+                int d = diff / 2;
+
+                int l = 1;
+                int r = 1;
+
+                if(i >= 2 && arr[i-1] - arr[i-2] == d) {
+                    l = left[i-1];
+                }
+
+                if(i+2 < n && arr[i+2] - arr[i+1] == d) {
+                    r = right[i+1];
+                }
+
+                ans = max(ans, l + r + 1);
             }
-
-            if(i < n-1) {
-                ans = max(ans, right[i+1] + 1);
-            }
-
-            if(i == 0 || i == n-1) {
-                continue;
-            }
-
-            int gap = arr[i+1] - arr[i-1];
-
-            if(gap % 2 != 0) {
-                continue;
-            }
-
-            d = gap / 2;
-
-            int l = left[i-1];
-            int r = right[i+1];
-
-            if(l >= 2 && arr[i-1] - arr[i-2] != d) {
-                l = 1;
-            }
-
-            if(r >= 2 && arr[i+2] - arr[i+1] != d) {
-                r = 1;
-            }
-
-            ans = max(ans, l + 1 + r);
         }
 
         return ans;
