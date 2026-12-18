@@ -1,49 +1,42 @@
+
 class Solution {
 public:
-    vector<long long> pre, prec;
-    vector<long long> dp;
-    int n;
+    typedef long long ll;
 
-    long long solve(int l, int k) {
-        if(l == n) {
-            return 0;
-        }
+    ll minimumCost(vector<int>& nums, vector<int>& cost, int k) {
+        int n = nums.size();
 
-        if(dp[l] != -1) {
-            return dp[l];
-        }
+        vector<ll> pre(n+1), prec(n+1);
 
-        long long ans = LLONG_MAX;
-
-        long long costBeforeStart = prec[l];
-        long long remainingCostSum = prec[n] - costBeforeStart;
-
-        for(int r = l; r < n; r++) {
-            long long subarrayCostSum = prec[r+1] - costBeforeStart;
-
-            long long curr = (pre[r+1] * subarrayCostSum) + (1LL*k * remainingCostSum);
-
-            long long temp = curr + solve(r+1, k);
-
-            ans = min(ans, temp);
-        }
-
-        return dp[l] = ans;
-    }
-
-    long long minimumCost(vector<int>& nums, vector<int>& cost, int k) {
-        n = nums.size();
-
-        pre.assign(n+1, 0);
-        prec.assign(n+1, 0);
-
-        for(int i = 0; i < n; i++) {
+        for (int i = 0; i < n; i++) {
             pre[i+1] = pre[i] + nums[i];
             prec[i+1] = prec[i] + cost[i];
         }
 
-        dp.assign(n+1, -1);
+        ll dp[1001];
+        dp[n] = 0;
 
-        return solve(0, k);
+        for (int l = n - 1; l >= 0; l--) {
+
+            // cost before l is removed to get the remaining sum
+            ll costBeforeStart = prec[l];
+            ll remainingCostSum = prec[n] - costBeforeStart;
+
+            ll best = LLONG_MAX;
+            for (int r = l; r < n; r++) {
+
+                // sum of cost[l...r]
+                ll subarrayCostSum = prec[r+1] - costBeforeStart;
+
+                // pre[r+1] = sum of nums[0...r]
+                ll currentCost = pre[r+1] * subarrayCostSum + 1LL * k * remainingCostSum;
+
+                // choose [l...r], then solve the remaining [r+1...n-1]
+                best = min(best, currentCost + dp[r+1]);
+            }
+            dp[l] = best;
+        }
+
+        return dp[0];
     }
 };
