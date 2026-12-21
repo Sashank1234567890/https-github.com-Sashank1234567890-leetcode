@@ -1,85 +1,67 @@
 
 class Solution {
 public:
-    unordered_map<string, int> memo;
-
-    bool solve(int i, int j, int diff, string &s1, string &s2) {
-
-        if (i == s1.length() && j == s2.length()) {
-            return diff == 0;
-        }
-
-        string key = to_string(i) + "," + to_string(j) + "," + to_string(diff);
-
-        if (memo.count(key)) {
-            return memo[key];
-        }
-
-        // Case: Digits in s1
-
-        if (i < s1.length() && isdigit(s1[i])) {
-
-            int num = 0;
-
-            for (int k = i; k < s1.length() && k < i + 3 && isdigit(s1[k]); k++) {
-
-                num = num * 10 + (s1[k] - '0');
-
-                if (solve(k + 1, j, diff + num, s1, s2)) {
-                    return memo[key] = true;
-                }
-            }
-        }
-
-        // Case: Digits in s2
-
-        if (j < s2.length() && isdigit(s2[j])) {
-
-            int num = 0;
-
-            for (int k = j; k < s2.length() && k < j + 3 && isdigit(s2[k]); k++) {
-
-                num = num * 10 + (s2[k] - '0');
-
-                if (solve(i, k + 1, diff - num, s1, s2)) {
-                    return memo[key] = true;
-                }
-            }
-        }
-
-        // Case: s1 has extra unmatched characters
-
-        if (diff > 0 && j < s2.length() && isalpha(s2[j])) {
-
-            if (solve(i, j + 1, diff - 1, s1, s2)) {
-                return memo[key] = true;
-            }
-        }
-
-        // Case: s2 has extra unmatched characters
-
-        if (diff < 0 && i < s1.length() && isalpha(s1[i])) {
-
-            if (solve(i + 1, j, diff + 1, s1, s2)) {
-                return memo[key] = true;
-            }
-        }
-
-        // Case: Both sides balanced, letters must match
-
-        if (diff == 0 && i < s1.length() && j < s2.length() &&
-            isalpha(s1[i]) && isalpha(s2[j]) && s1[i] == s2[j]) {
-
-            if (solve(i + 1, j + 1, diff, s1, s2)) {
-                return memo[key] = true;
-            }
-        }
-
-        return memo[key] = false;
-    }
-
     bool possiblyEquals(string s1, string s2) {
 
-        return solve(0, 0, 0, s1, s2);
+        int n = s1.size(), m = s2.size();
+
+        vector<vector<unordered_set<int>>> dp(
+            n + 1, vector<unordered_set<int>>(m + 1)
+        );
+
+        dp[0][0].insert(0);
+
+        for (int i = 0; i <= n; i++) {
+            for (int j = 0; j <= m; j++) {
+
+                for (int diff : dp[i][j]) {
+
+                    // Digits in s1
+
+                    int num = 0;
+
+                    for (int k = i; k < n && k < i + 3 && isdigit(s1[k]); k++) {
+
+                        num = num * 10 + (s1[k] - '0');
+
+                        dp[k + 1][j].insert(diff + num);
+                    }
+
+                    // Digits in s2
+
+                    num = 0;
+
+                    for (int k = j; k < m && k < j + 3 && isdigit(s2[k]); k++) {
+
+                        num = num * 10 + (s2[k] - '0');
+
+                        dp[i][k + 1].insert(diff - num);
+                    }
+
+                    // s1 has extra unmatched characters
+
+                    if (diff > 0 && j < m && isalpha(s2[j])) {
+                        dp[i][j + 1].insert(diff - 1);
+                    }
+
+                    // s2 has extra unmatched characters
+
+                    else if (diff < 0 && i < n && isalpha(s1[i])) {
+                        dp[i + 1][j].insert(diff + 1);
+                    }
+
+                    // Both sides balanced, letters must match
+
+                    else if (diff == 0 && i < n && j < m &&
+                             isalpha(s1[i]) && isalpha(s2[j]) &&
+                             s1[i] == s2[j]) {
+
+                        dp[i + 1][j + 1].insert(0);
+                    }
+                }
+            }
+        }
+
+        return dp[n][m].count(0);
     }
 };
