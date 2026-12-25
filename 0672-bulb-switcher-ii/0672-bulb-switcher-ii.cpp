@@ -1,11 +1,22 @@
 class Solution {
 public:
     int flipLights(int n, int presses) {
-        if (presses == 0) return 1;
-        if (n == 1) return 2;
-        if (n == 2) return presses == 1 ? 3 : 4;
-        if (presses == 1) return 4;
-        if (presses == 2) return 7;
-        return 8;
+        n = min(n, 3);
+
+        if (presses == 0) 
+            return 1;
+
+        if (presses == 1) {
+            int arr[] = {2, 3, 4};
+            return arr[n - 1];
+        }
+
+        if (presses == 2) {
+            int arr[] = {2, 4, 7};
+            return arr[n - 1];
+        }
+
+        int arr[] = {2, 4, 8};
+        return arr[n - 1];
     }
 };
