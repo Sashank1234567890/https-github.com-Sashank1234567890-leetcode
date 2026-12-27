@@ -1,42 +1,33 @@
 class Solution {
 public:
-    unordered_set<string> st;
-    vector<vector<string>> dp;
-
-    vector<string> solve(int i, string& s) {
+    vector<string> wordBreak(string s, vector<string>& wordDict) {
         int n = s.size();
 
-        if (i == n) return {""};
+        unordered_set<string> st;
+        for (string word : wordDict)
+            st.insert(word);
 
-        if (!dp[i].empty()) return dp[i];
+        vector<vector<string>> dp(n + 1);
 
-        vector<string> ans;
-        string temp = "";
+        dp[n].push_back("");
 
-        for (int j = i; j < n; j++) {
-            temp += s[j];
+        for (int i = n - 1; i >= 0; i--) {
+            string temp = "";
 
-            if (st.count(temp)) {
-                vector<string> v = solve(j + 1, s);
+            for (int j = i; j < n; j++) {
+                temp += s[j];
 
-                for (string x : v) {
-                    if (x == "")
-                        ans.push_back(temp);
-                    else
-                        ans.push_back(temp + " " + x);
+                if (st.count(temp)) {
+                    for (string x : dp[j + 1]) {
+                        if (x == "")
+                            dp[i].push_back(temp);
+                        else
+                            dp[i].push_back(temp + " " + x);
+                    }
                 }
             }
         }
 
-        return dp[i] = ans;
-    }
-
-    vector<string> wordBreak(string s, vector<string>& wordDict) {
-        for (string word : wordDict)
-            st.insert(word);
-
-        dp.resize(s.size());
-
-        return solve(0, s);
+        return dp[0];
     }
 };
