@@ -7,11 +7,7 @@ class Solution:
             row[r] += 1
             col[c] += 1
 
-        ans = 0
+        ro = sum(x % 2 for x in row)
+        co = sum(x % 2 for x in col)
 
-        for i in range(m):
-            for j in range(n):
-                if (row[i] + col[j]) % 2:
-                    ans += 1
-
-        return ans
+        return ro * (n - co) + (m - ro) * co
