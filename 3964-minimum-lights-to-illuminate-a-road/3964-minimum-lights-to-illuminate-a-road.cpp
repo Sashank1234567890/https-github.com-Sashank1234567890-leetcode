@@ -1,36 +1,42 @@
-class Solution
-{
+class Solution {
 public:
-    int minLights(vector<int> &lights)
-    {
+    int minLights(vector<int>& lights) {
         int n = lights.size();
-        vector<int> mx(n, -1);
 
-        for (int i = 0; i < n; i++)
-        {
-            if (lights[i] != 0)
-            {
-                int l = max(0, i - lights[i]);
-                int r = min(n - 1, i + lights[i]);
+        vector<int> diff(n, 0);  // Initialize the difference array
 
-                mx[l] = max(mx[l], r);
+        //Apply range updates using the lights array
+        for(int i = 0; i < n; i++) {
+            if(lights[i] > 0) {
+                int L = max(0, i - lights[i]);
+                int R = min(n-1, i + lights[i]);
+
+                diff[L]   += 1;
+                if(R+1 < n)
+                    diff[R+1] -= 1;
             }
         }
 
-        int ans = 0;
-        int r = -1;
+        int cumSum = 0;
+        int result = 0;
 
-        for (int i = 0; i < n; i++)
-        {
-            r = max(r, mx[i]);
+        for(int i = 0; i < n; i++) {
+            cumSum += diff[i]; 
 
-            if (i > r)
-            {
-                ans++;
-                r = min(n - 1, i + 2);
+            if(cumSum == 0) {
+                result += 1;
+
+                cumSum += 1;// 1 bulb add at i+1
+
+                int R = min(n-1, i+2);
+
+                if(R+1 < n) {
+                    diff[R+1] -= 1;
+                }
             }
         }
 
-        return ans;
+        return result;
+        
     }
 };
