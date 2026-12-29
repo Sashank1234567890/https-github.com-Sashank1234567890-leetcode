@@ -28,12 +28,7 @@ public:
                 if(mask & (1 << i))
                     continue;
 
-
                 bool valid = true;
-
-                for(int j = 0; j < n; j++) {
-                    if(mask & (1 << j)) continue;
-                }
 
                 // Check whether all parents of i are visited
                 for(auto& edge : edges) {
