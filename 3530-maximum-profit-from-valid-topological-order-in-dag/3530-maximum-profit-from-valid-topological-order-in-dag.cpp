@@ -1,45 +1,50 @@
-class Solution {
-public:
-    int maxProfit(int n, vector<vector<int>>& edges, vector<int>& score) {
-        int total = 1 << n;
+class Solution
+{
+    public:
+        vector < long long > memo;
+    vector<int> pre;
 
-        vector<long long> memo(total, LLONG_MIN);
-        vector<int> pre(n, 0);
+    long long solve(int mask, int n, vector<int> &score)
+    {
+        if (mask == (1 << n) - 1)
+            return 0;
 
-        for(auto& edge : edges) {
+        if (memo[mask] != -1)
+            return memo[mask];
+
+        int pos = __builtin_popcount((unsigned) mask) + 1;
+        long long best = 0;
+
+        for (int i = 0; i < n; i++)
+        {
+            if (mask &(1 << i))
+                continue;
+
+            if ((mask &pre[i]) != pre[i])
+                continue;
+
+            int newMask = mask | (1 << i);
+
+            best = max(best, 1LL *score[i]*pos +
+                solve(newMask, n, score));
+        }
+
+        return memo[mask] = best;
+    }
+
+    long long maxProfit(int n, vector<vector < int>> &edges,
+        vector<int> &score)
+    {
+        pre.assign(n, 0);
+
+        for (auto &edge: edges)
+        {
             int u = edge[0], v = edge[1];
             pre[v] |= (1 << u);
         }
 
-        queue<int> q;
+        memo.assign(1 << n, -1);
 
-        memo[0] = 0;
-        q.push(0);
-
-        while(!q.empty()) {
-            int mask = q.front();
-            q.pop();
-
-            int pos = __builtin_popcount((unsigned)mask) + 1;
-
-            for(int i = 0; i < n; i++) {
-                if(mask & (1 << i))
-                    continue;
-
-                if((mask & pre[i]) != pre[i])
-                    continue;
-
-                int newMask = mask | (1 << i);
-
-                long long temp = memo[mask] + 1LL * score[i] * pos;
-
-                if(temp > memo[newMask]) {
-                    memo[newMask] = temp;
-                    q.push(newMask);
-                }
-            }
-        }
-
-        return memo[total - 1];
+        return solve(0, n, score);
     }
 };
