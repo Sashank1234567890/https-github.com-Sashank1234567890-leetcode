@@ -28,7 +28,6 @@ public:
                 if(mask & (1 << i))
                     continue;
 
-                if((mask & 0) != 0) continue;
 
                 bool valid = true;
 
